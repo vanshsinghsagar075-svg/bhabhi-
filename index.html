@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>🎄 Merry Christmas Hugging Bunnies 🐰</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#0a1230;font-family:system-ui,-apple-system,sans-serif}
+  #c{display:block;width:100%;height:100%;touch-action:none}
+  #ui{position:fixed;left:0;right:0;bottom:14px;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+  #hint{color:#cfe0ff;font-size:12px;letter-spacing:.4px;text-shadow:0 2px 10px #000;opacity:.8}
+  #shareBtn{
+    pointer-events:auto;background:linear-gradient(135deg,#25D366,#128C7E);
+    color:#fff;border:none;border-radius:999px;padding:10px 20px;font-size:14px;font-weight:700;
+    cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.45);display:flex;align-items:center;gap:8px;
+  }
+  #musicBtn{
+    pointer-events:auto;background:linear-gradient(135deg,#ff5f6d,#ffc371);
+    color:#fff;border:none;border-radius:999px;padding:10px 20px;font-size:14px;font-weight:700;
+    cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.45);
+  }
+  #shareBtn:active,#musicBtn:active{transform:scale(.96)}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div style="position:fixed;left:-9999px;top:-9999px;width:200px;height:200px;opacity:0;pointer-events:none;overflow:hidden;">
+  <div id="ytFrame"></div>
+</div>
+
+<div id="ui">
+  <div id="hint">Drag to rotate • Scroll / pinch to zoom</div>
+  <button id="musicBtn">🎵 Play Song</button>
+  <button id="shareBtn">💬 Share on WhatsApp</button>
+</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+}}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+/* 1. RENDERER / SCENE / CAMERA */
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0a1230);
+scene.fog = new THREE.FogExp2(0x0a1230, 0.014);
+
+const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 200);
+const aspect = window.innerWidth / window.innerHeight;
+const camDist = 6.6 * Math.min(1.55, Math.max(1, 1 / Math.pow(aspect, 0.5)));
+camera.position.set(0, 2.0 + (camDist - 6.6) * 0.08, camDist);
+
+const controls = new OrbitControls(camera, canvas);
+controls.target.set(0, 1.35, 0);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.minDistance = 3.2;
+controls.maxDistance = 18;
+controls.maxPolarAngle = Math.PI * 0.53;
+controls.autoRotate = true;
+controls.autoRotateSpeed = 0.45;
+controls.update();
+
+/* 2. LIGHTS */
+scene.add(new THREE.HemisphereLight(0xbdd5ff, 0xfff2e6, 1.05));
+
+const sun = new THREE.DirectionalLight(0xfff0dd, 2.0);
+sun.position.set(5, 11, 8);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -10;
+sun.shadow.camera.right = 10;
+sun.shadow.camera.top = 10;
+sun.shadow.camera.bottom = -10;
+sun.shadow.camera.near = 1;
+sun.shadow.camera.far = 40;
+sun.shadow.bias = -0.0004;
+sun.shadow.normalBias = 0.02;
+scene.add(sun);
+
+const fill = new THREE.PointLight(0xcfe0ff, 7, 14, 2);
+fill.position.set(-3, 3, 5);
+scene.add(fill);
+
+const rim = new THREE.PointLight(0xffd9b0, 9, 12, 2);
+rim.position.set(1.5, 2.6, -4);
+scene.add(rim);
+
+const frontSoft = new THREE.PointLight(0xffffff, 5, 9, 2);
+frontSoft.position.set(0, 2.2, 4.5);
+scene.add(frontSoft);
+
+const treeGlow = new THREE.PointLight(0xffb35c, 18, 14, 2);
+treeGlow.position.set(-3.6, 2.2, -2.0);
+scene.add(treeGlow);
+
+const heartGlow = new THREE.PointLight(0xff6b8a, 8, 6, 2);
+heartGlow.position.set(0, 3.0, 0.6);
+scene.add(heartGlow);
+
+/* 3. SNOW GROUND */
+const ground = new THREE.Mesh(
+  new THREE.CircleGeometry(26, 80),
+  new THREE.MeshStandardMaterial({ color: 0xf2f6ff, roughness: 0.98 })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+const moundMat = new THREE.MeshStandardMaterial({ color: 0xe8f0ff, roughness: 1 });
+[[-8,0,-6,2.8],[7.5,0,-7,3.0],[-11,0,3,2.2],[10,0,4,2.5],[0,0,-9,3.4]].forEach(([x,y,z,r])=>{
+  const m = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 16), moundMat);
+  m.position.set(x, -r * 0.74, z);
+  m.scale.y = 0.52;
+  m.receiveShadow = true;
+  scene.add(m);
+});
+
+function makeBlobShadow(w, d, opacity){
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const ctx = c.getContext('2d');
+  const grd = ctx.createRadialGradient(64,64,0,64,64,64);
+  grd.addColorStop(0, `rgba(8,12,35,${opacity})`);
+  grd.addColorStop(0.6, `rgba(8,12,35,${opacity * 0.45})`);
+  grd.addColorStop(1, 'rgba(8,12,35,0)');
+  ctx.fillStyle = grd; ctx.fillRect(0,0,128,128);
+  const tex = new THREE.CanvasTexture(c);
+  const m = new THREE.Mesh(
+    new THREE.PlaneGeometry(w, d),
+    new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false })
+  );
+  m.rotation.x = -Math.PI / 2;
+  return m;
+}
+const blob = makeBlobShadow(2.9, 1.9, 0.5);
+blob.position.set(0, 0.012, 0.15);
+scene.add(blob);
+
+/* 4. FUZZY FUR SYSTEM */
+function makeFurTexture(){
+  const S = 512;
+  const c = document.createElement('canvas'); c.width = c.height = S;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, S, S);
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 2400; i++){
+    const x = Math.random() * S, y = Math.random() * S;
+    const len = 7 + Math.random() * 15;
+    const ang = Math.PI / 2 + (Math.random() - 0.5) * 1.0;
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 1.5 + Math.random() * 2.0;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len);
+    ctx.stroke();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(3, 3);
+  t.anisotropy = 4;
+  return t;
+}
+
+const furTexBase = makeFurTexture();
+const furTexVariants = [];
+for (let i = 0; i < 4; i++){
+  const t = furTexBase.clone();
+  t.needsUpdate = true;
+  t.offset.set((i * 0.23) % 1, (i * 0.37) % 1);
+  furTexVariants.push(t);
+}
+
+function furMat(color){
+  const base = new THREE.Color(color);
+  return new THREE.MeshPhysicalMaterial({
+    color: base,
+    roughness: 0.94,
+    metalness: 0.0,
+    sheen: 0.6,
+    sheenRoughness: 0.85,
+    sheenColor: base.clone().lerp(new THREE.Color(0xffffff), 0.3),
+    bumpMap: furTexVariants[0],
+    bumpScale: 0.012,
+  });
+}
+
+function addFuzz(mesh, color, layers = 3, step = 0.03){
+  const base = new THREE.Color(color);
+  const light = base.clone().lerp(new THREE.Color(0xffffff), 0.25);
+  for (let i = 1; i <= layers; i++){
+    const mat = new THREE.MeshStandardMaterial({
+      color: light,
+      roughness: 1.0,
+      metalness: 0.0,
+      alphaMap: furTexVariants[i % furTexVariants.length],
+      alphaTest: 0.42,
+      bumpMap: furTexVariants[(i + 1) % furTexVariants.length],
+      bumpScale: 0.01,
+    });
+    const shell = new THREE.Mesh(mesh.geometry, mat);
+    shell.position.copy(mesh.position);
+    shell.rotation.copy(mesh.rotation);
+    shell.scale.copy(mesh.scale).multiplyScalar(1 + step * i);
+    shell.castShadow = false;
+    shell.receiveShadow = false;
+    mesh.parent.add(shell);
+  }
+}
+
+function makeChubbyGeo(r, { bottom = 0.2, top = 0.1, sx = 1, sy = 1, sz = 1 } = {}){
+  const geo = new THREE.SphereGeometry(r, 48, 36);
+  const p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++){
+    let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    const ny = y / r;
+    let f = 1;
+    if (ny < 0) f = 1 + bottom * (-ny);
+    else if (ny > 0.25) f = 1 - top * ((ny - 0.25) / 0.75);
+    p.setXYZ(i, x * f * sx, y * sy, z * f * sz);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/* 5. FACE FEATURES */
+function makeHappyEye(outer){
+  const g = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({ color: 0x3a2b26, roughness: 0.4 });
+  const curve = new THREE.QuadraticBezierCurve3(
+    new THREE.Vector3(-0.085, -0.02, 0),
+    new THREE.Vector3(0, 0.055, 0.004),
+    new THREE.Vector3(0.085, -0.02, 0)
+  );
+  g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 16, 0.0165, 8, false), mat));
+
+  const lash = new THREE.Mesh(new THREE.ConeGeometry(0.0085, 0.038, 6), mat);
+  lash.position.set(outer * 0.09, -0.032, 0);
+  lash.rotation.z = -outer * 0.95;
+  g.add(lash);
+
+  g.scale.setScalar(1.08);
+  return g;
+}
+
+function makeBlushTexture(){
+  const S = 128;
+  const c = document.createElement('canvas'); c.width = c.height = S;
+  const ctx = c.getContext('2d');
+  const grd = ctx.createRadialGradient(S/2, S/2, 0, S/2, S/2, S/2);
+  grd.addColorStop(0, 'rgba(255,130,160,0.88)');
+  grd.addColorStop(0.55, 'rgba(255,140,170,0.45)');
+  grd.addColorStop(1, 'rgba(255,150,180,0)');
+  ctx.fillStyle = grd;
+  ctx.fillRect(0, 0, S, S);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+const blushMat = new THREE.MeshStandardMaterial({
+  map: makeBlushTexture(),
+  transparent: true,
+  depthWrite: false,
+  roughness: 1,
+  metalness: 0,
+  polygonOffset: true,
+  polygonOffsetFactor: -2,
+});
+
+/* 6. BUNNY BUILDER */
+const BUNNY_PARTS = [];
+
+function makeEar(fur, innerColor){
+  const ear = new THREE.Group();
+
+  const geo = new THREE.SphereGeometry(0.13, 32, 26);
+  const p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++){
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    const bend = 0.05 * Math.pow(Math.max(0, y / 0.13), 2);
+    p.setXYZ(i, x + bend, y, z);
+  }
+  geo.computeVertexNormals();
+
+  const outer = new THREE.Mesh(geo, furMat(fur));
+  outer.position.y = 0.30;
+  outer.scale.set(0.82, 2.6, 0.44);
+  outer.castShadow = true;
+  ear.add(outer);
+  addFuzz(outer, fur, 3, 0.03);
+
+  const inner = new THREE.Mesh(geo.clone(), new THREE.MeshStandardMaterial({
+    color: innerColor, roughness: 0.9
+  }));
+  inner.position.set(0, 0.30, 0.034);
+  inner.scale.set(0.50, 1.92, 0.16);
+  ear.add(inner);
+
+  return ear;
+}
+
+function makeHuggingBunny({ fur, side, belly = null, muzzle = null }){
+  const toward = -side;
+  const g = new THREE.Group();
+
+  const body = new THREE.Mesh(
+    makeChubbyGeo(0.50, { bottom: 0.20, top: 0.14, sx: 0.95, sy: 1.16, sz: 0.94 }),
+    furMat(fur)
+  );
+  body.position.y = 0.60;
+  body.castShadow = body.receiveShadow = true;
+  g.add(body);
+  addFuzz(body, fur, 4, 0.026);
+
+  if (belly !== null){
+    const bm = new THREE.Mesh(
+      makeChubbyGeo(0.36, { bottom: 0.10, top: 0.15, sx: 0.82, sy: 1.15, sz: 0.55 }),
+      furMat(belly)
+    );
+    bm.position.set(0, 0.56, 0.30);
+    bm.castShadow = true;
+    g.add(bm);
+    addFuzz(bm, belly, 2, 0.03);
+  }
+
+  [-1, 1].forEach(s => {
+    const foot = new THREE.Mesh(new THREE.SphereGeometry(0.16, 28, 22), furMat(fur));
+    foot.scale.set(0.95, 0.62, 1.45);
+    foot.position.set(s * 0.21, 0.10, 0.30);
+    foot.rotation.y = s * 0.12;
+    foot.castShadow = true;
+    g.add(foot);
+    addFuzz(foot, fur, 2, 0.035);
+  });
+
+  const tailColor = side === -1 ? 0xffffff : 0xfff3e6;
+  const tail = new THREE.Mesh(new THREE.SphereGeometry(0.16, 24, 20), furMat(tailColor));
+  tail.position.set(0, 0.42, -0.44);
+  tail.castShadow = true;
+  g.add(tail);
+  addFuzz(tail, tailColor, 3, 0.04);
+
+  const headGroup = new THREE.Group();
+  headGroup.position.set(toward * 0.05, 1.47, 0.05);
+  headGroup.rotation.set(0.05, toward * 0.20, -toward * 0.30);
+  g.add(headGroup);
+
+  const head = new THREE.Mesh(
+    makeChubbyGeo(0.42, { bottom: 0.26, top: 0.05, sx: 1.0, sy: 0.95, sz: 0.98 }),
+    furMat(fur)
+  );
+  head.castShadow = true;
+  headGroup.add(head);
+  addFuzz(head, fur, 4, 0.026);
+
+  if (muzzle !== null){
+    const mz = new THREE.Mesh(
+      makeChubbyGeo(0.18, { bottom: 0.05, top: 0.05, sx: 1.18, sy: 0.74, sz: 0.64 }),
+      furMat(muzzle)
+    );
+    mz.position.set(0, -0.10, 0.31);
+    mz.castShadow = true;
+    headGroup.add(mz);
+    addFuzz(mz, muzzle, 2, 0.03);
+  }
+
+  const earOuter = makeEar(fur, 0xffb0bf);
+  earOuter.position.set(side * 0.17, 0.24, -0.03);
+  earOuter.rotation.set(-0.10, 0, toward * 0.52);
+  headGroup.add(earOuter);
+
+  const earInner = makeEar(fur, 0xffb0bf);
+  earInner.position.set(toward * 0.17, 0.24, -0.03);
+  earInner.rotation.set(-0.10, 0, toward * 0.28);
+  headGroup.add(earInner);
+
+  [-1, 1].forEach(sx => {
+    const eye = makeHappyEye(sx);
+    const dir = new THREE.Vector3(sx * 0.386, 0.156, 0.909).normalize();
+    eye.position.set(sx * 0.165, 0.06, 0.385);
+    eye.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir);
+    eye.rotateZ(sx * 0.06);
+    headGroup.add(eye);
+  });
+
+  [-1, 1].forEach(sx => {
+    const d = new THREE.Vector3(sx * 0.62, -0.26, 0.74).normalize();
+    const b = new THREE.Mesh(new THREE.CircleGeometry(0.10, 24), blushMat);
+    b.position.copy(d).multiplyScalar(0.45);
+    b.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), d);
+    b.scale.set(1.0, 0.82, 1);
+    b.rotateZ(-sx * 0.25);
+    b.renderOrder = 2;
+    headGroup.add(b);
+  });
+
+  const faceZ = muzzle !== null ? 0.445 : 0.435;
+  const nose = new THREE.Mesh(
+    new THREE.SphereGeometry(0.036, 20, 16),
+    new THREE.MeshStandardMaterial({ color: 0xe08a9c, roughness: 0.5 })
+  );
+  nose.position.set(0, -0.045, faceZ);
+  nose.scale.set(1.35, 0.95, 0.8);
+  headGroup.add(nose);
+
+  const mouthMat = new THREE.MeshStandardMaterial({ color: 0x996a5f, roughness: 0.75 });
+  const mzZ = faceZ - 0.01;
+
+  const makeArc = (sign) => {
+    const curve = new THREE.QuadraticBezierCurve3(
+      new THREE.Vector3(sign * 0.055, -0.080, mzZ - 0.008),
+      new THREE.Vector3(sign * 0.024, -0.108, mzZ + 0.002),
+      new THREE.Vector3(0, -0.080, mzZ + 0.006)
+    );
+    return new THREE.Mesh(new THREE.TubeGeometry(curve, 10, 0.006, 6, false), mouthMat);
+  };
+  headGroup.add(makeArc(1), makeArc(-1));
+
+  const phil = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.022, 6), mouthMat);
+  phil.position.set(0, -0.068, mzZ + 0.007);
+  headGroup.add(phil);
+
+  BUNNY_PARTS.push({
+    g, headGroup, earOuter, earInner,
+    baseHeadY: headGroup.position.y,
+    baseHeadRotZ: headGroup.rotation.z,
+    baseEarOuterZ: earOuter.rotation.z,
+    baseEarInnerZ: earInner.rotation.z,
+    phase: Math.random() * 6.28,
+  });
+
+  return g;
+}
+
+const WHITE = 0xf3f4f8;
+const ORANGE = 0xf08a3e;
+
+const leftBunny = makeHuggingBunny({
+  fur: WHITE, side: -1, belly: null, muzzle: null,
+});
+leftBunny.position.set(-0.44, 0, 0.06);
+leftBunny.rotation.y = 0.30;
+scene.add(leftBunny);
+
+const rightBunny = makeHuggingBunny({
+  fur: ORANGE, side: 1, belly: 0xfffaf4, muzzle: 0xfffaf4,
+});
+rightBunny.position.set(0.44, 0, 0.06);
+rightBunny.rotation.y = -0.30;
+scene.add(rightBunny);
+
+/* 7. HUGGING ARMS */
+function makeArm(points, radius, pawR, color){
+  const centroid = new THREE.Vector3();
+  points.forEach(p => centroid.add(p));
+  centroid.divideScalar(points.length);
+
+  const localPts = points.map(p => p.clone().sub(centroid));
+  const curve = new THREE.CatmullRomCurve3(localPts);
+  const tubeGeo = new THREE.TubeGeometry(curve, 36, radius, 14, false);
+
+  const grp = new THREE.Group();
+  grp.position.copy(centroid);
+
+  const tube = new THREE.Mesh(tubeGeo, furMat(color));
+  tube.castShadow = true;
+  grp.add(tube);
+  addFuzz(tube, color, 2, 0.03);
+
+  const endLocal = localPts[localPts.length - 1];
+  const dir = endLocal.clone().sub(localPts[localPts.length - 2]).normalize();
+  const paw = new THREE.Mesh(new THREE.SphereGeometry(pawR, 24, 20), furMat(color));
+  paw.position.copy(endLocal).add(dir.multiplyScalar(pawR * 0.35));
+  paw.scale.set(1.08, 0.95, 1.0);
+  paw.castShadow = true;
+  grp.add(paw);
+  addFuzz(paw, color, 2, 0.035);
+
+  const sh = new THREE.Mesh(new THREE.SphereGeometry(radius * 1.15, 20, 16), furMat(color));
+  sh.position.copy(localPts[0]);
+  sh.castShadow = true;
+  grp.add(sh);
+  addFuzz(sh, color, 1, 0.04);
+
+  return grp;
+}
+
+scene.add(makeArm([
+  new THREE.Vector3(-0.22, 1.05, 0.27),
+  new THREE.Vector3(-0.04, 1.03, 0.42),
+  new THREE.Vector3( 0.14, 1.00, 0.45),
+  new THREE.Vector3( 0.26, 0.98, 0.44),
+], 0.092, 0.105, WHITE));
+
+scene.add(makeArm([
+  new THREE.Vector3( 0.22, 0.97, 0.28),
+  new THREE.Vector3( 0.05, 0.94, 0.45),
+  new THREE.Vector3(-0.13, 0.91, 0.47),
+  new THREE.Vector3(-0.25, 0.89, 0.45),
+], 0.092, 0.105, ORANGE));
+
+scene.add(makeArm([
+  new THREE.Vector3(-0.74, 0.98, -0.02),
+  new THREE.Vector3(-0.56, 0.90, -0.40),
+  new THREE.Vector3( 0.00, 0.84, -0.52),
+  new THREE.Vector3( 0.38, 0.80, -0.33),
+], 0.085, 0.098, WHITE));
+
+scene.add(makeArm([
+  new THREE.Vector3( 0.74, 0.90, -0.02),
+  new THREE.Vector3( 0.56, 0.82, -0.42),
+  new THREE.Vector3( 0.00, 0.76, -0.54),
+  new THREE.Vector3(-0.38, 0.72, -0.35),
+], 0.085, 0.098, ORANGE));
+
+/* 8. FLOATING HEART WITH "WIFEY" */
+const heartGroup = new THREE.Group();
+heartGroup.position.set(0, 3.05, 0.35);
+scene.add(heartGroup);
+
+function makeHeartGeometry(scale = 1){
+  const shape = new THREE.Shape();
+  shape.moveTo(0, -0.80);
+  shape.bezierCurveTo(-0.80, -0.10, -1.20, 0.60, -0.60, 0.90);
+  shape.bezierCurveTo(-0.20, 1.10, 0, 0.80, 0, 0.60);
+  shape.bezierCurveTo(0, 0.80, 0.20, 1.10, 0.60, 0.90);
+  shape.bezierCurveTo(1.20, 0.60, 0.80, -0.10, 0, -0.80);
+
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: 0.22,
+    bevelEnabled: true,
+    bevelSegments: 4,
+    bevelSize: 0.06,
+    bevelThickness: 0.06,
+    curveSegments: 24
+  });
+  geo.center();
+  geo.scale(scale, scale, scale);
+  return geo;
+}
+
+const heartOuter = new THREE.Mesh(
+  makeHeartGeometry(1.0),
+  new THREE.MeshStandardMaterial({
+    color: 0xff2e63,
+    emissive: 0xff1646,
+    emissiveIntensity: 0.55,
+    roughness: 0.32,
+    metalness: 0.25
+  })
+);
+heartOuter.castShadow = true;
+heartGroup.add(heartOuter);
+
+const heartInner = new THREE.Mesh(
+  makeHeartGeometry(0.80),
+  new THREE.MeshStandardMaterial({
+    color: 0xff8fb0,
+    emissive: 0xff4d7a,
+    emissiveIntensity: 0.45,
+    roughness: 0.45,
+    metalness: 0.10
+  })
+);
+heartInner.position.z = 0.05;
+heartGroup.add(heartInner);
+
+function makeHeartTextTexture(){
+  const S = 512;
+  const c = document.createElement('canvas');
+  c.width = c.height = S;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, S, S);
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = 'bold 130px Georgia, "Times New Roman", serif';
+
+  const grad = ctx.createLinearGradient(0, 170, 0, 360);
+  grad.addColorStop(0, '#fffbe6');
+  grad.addColorStop(0.5, '#ffe27a');
+  grad.addColorStop(1, '#ffb84a');
+
+  ctx.fillStyle = grad;
+  ctx.shadowColor = 'rgba(120, 20, 40, 0.9)';
+  ctx.shadowBlur = 14;
+  ctx.lineWidth = 9;
+  ctx.strokeStyle = 'rgba(120, 20, 40, 0.65)';
+
+  ctx.strokeText('WIFEY', S / 2, S / 2);
+  ctx.fillText('WIFEY', S / 2, S / 2);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  return tex;
+}
+
+const heartText = new THREE.Mesh(
+  new THREE.PlaneGeometry(1.15, 1.15),
+  new THREE.MeshBasicMaterial({
+    map: makeHeartTextTexture(),
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide
+  })
+);
+heartText.position.set(0, 0.02, 0.23);
+heartText.renderOrder = 5;
+heartGroup.add(heartText);
+
+const heartSparkles = [];
+const sparkleGeo = new THREE.SphereGeometry(0.035, 8, 8);
+for (let i = 0; i < 10; i++){
+  const a = (i / 10) * Math.PI * 2;
+  const r = 1.05 + Math.random() * 0.25;
+  const s = new THREE.Mesh(sparkleGeo, new THREE.MeshBasicMaterial({ color: 0xfff0a8 }));
+  s.position.set(Math.cos(a) * r, Math.sin(a) * r * 0.8 + 0.05, 0.05);
+  heartGroup.add(s);
+  heartSparkles.push({ mesh: s, phase: i * 0.6 });
+}
+
+/* 9. CHRISTMAS TREE */
+const tree = new THREE.Group();
+tree.position.set(-3.6, 0, -2.2);
+scene.add(tree);
+
+const trunk = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.20, 0.27, 0.85, 16),
+  new THREE.MeshStandardMaterial({ color: 0x7a4a22, roughness: 0.95 })
+);
+trunk.position.y = 0.42;
+trunk.castShadow = trunk.receiveShadow = true;
+tree.add(trunk);
+
+const greenMat = new THREE.MeshStandardMaterial({ color: 0x1e7a4c, roughness: 0.9 });
+const treeLayers = [
+  { r: 1.35, h: 1.50, y: 0.70 },
+  { r: 1.10, h: 1.35, y: 1.42 },
+  { r: 0.85, h: 1.20, y: 2.06 },
+  { r: 0.58, h: 1.05, y: 2.64 },
+];
+treeLayers.forEach(L => {
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(L.r, L.h, 36), greenMat);
+  cone.position.y = L.y + L.h / 2;
+  cone.castShadow = cone.receiveShadow = true;
+  tree.add(cone);
+});
+
+const ornGeo = new THREE.SphereGeometry(0.09, 16, 14);
+const ornColors = [0xff3b3b, 0xffd93b, 0x3bb8ff, 0xff7ae0, 0x7dff8a, 0xffffff];
+const ornaments = [];
+
+treeLayers.forEach((L, li) => {
+  const count = 8;
+  for (let k = 0; k < count; k++){
+    const a = (k / count) * Math.PI * 2 + li * 0.55;
+    const t = 0.5;
+    const rad = L.r * (1 - t) + 0.06;
+    const y = L.y + L.h * t;
+    const col = ornColors[(k + li) % ornColors.length];
+    const mat = new THREE.MeshStandardMaterial({
+      color: col, roughness: 0.25, metalness: 0.45,
+      emissive: col, emissiveIntensity: 0.35,
+    });
+    const m = new THREE.Mesh(ornGeo, mat);
+    m.position.set(Math.cos(a) * rad, y, Math.sin(a) * rad);
+    m.castShadow = true;
+    tree.add(m);
+    ornaments.push({ mesh: m, mat, phase: Math.random() * Math.PI * 2 });
+  }
+});
+
+function starGeometry(outerR, innerR, depth){
+  const shape = new THREE.Shape();
+  const n = 5;
+  for (let i = 0; i < n * 2; i++){
+    const r = i % 2 === 0 ? outerR : innerR;
+    const a = (i / (n * 2)) * Math.PI * 2 - Math.PI / 2;
+    const x = Math.cos(a) * r, y = Math.sin(a) * r;
+    i === 0 ? shape.moveTo(x, y) : shape.lineTo(x, y);
+  }
+  shape.closePath();
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth, bevelEnabled: true, bevelSize: depth * 0.28,
+    bevelThickness: depth * 0.28, bevelSegments: 2, curveSegments: 2
+  });
+  geo.center();
+  return geo;
+}
+
+const star = new THREE.Mesh(
+  starGeometry(0.42, 0.18, 0.10),
+  new THREE.MeshStandardMaterial({
+    color: 0xffd54a, emissive: 0xffb020, emissiveIntensity: 1.4,
+    roughness: 0.25, metalness: 0.7
+  })
+);
+star.position.y = 3.82;
+star.castShadow = true;
+tree.add(star);
+
+const starLight = new THREE.PointLight(0xffc04a, 9, 7, 2);
+starLight.position.y = 3.82;
+tree.add(starLight);
+
+/* 10. SNOWMAN */
+const snowman = new THREE.Group();
+snowman.position.set(3.6, 0, -2.0);
+scene.add(snowman);
+
+const snowMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1 });
+const coalMat = new THREE.MeshStandardMaterial({ color: 0x22222a, roughness: 0.6 });
+
+[[0.50, 0.52], [0.36, 1.12], [0.25, 1.58]].forEach(([r, y]) => {
+  const s = new THREE.Mesh(new THREE.SphereGeometry(r, 28, 22), snowMat);
+  s.position.y = y;
+  s.castShadow = s.receiveShadow = true;
+  snowman.add(s);
+});
+
+const carrot = new THREE.Mesh(
+  new THREE.ConeGeometry(0.055, 0.30, 12),
+  new THREE.MeshStandardMaterial({ color: 0xff7a1a, roughness: 0.7 })
+);
+carrot.rotation.z = -Math.PI / 2;
+carrot.rotation.y = 0.2;
+carrot.position.set(0.22, 1.60, 0.20);
+snowman.add(carrot);
+
+[[-0.09, 1.70, 0.22], [0.09, 1.70, 0.22]].forEach(p => {
+  const e = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 12), coalMat);
+  e.position.set(...p);
+  snowman.add(e);
+});
+[1.18, 0.95, 0.72].forEach(y => {
+  const b = new THREE.Mesh(new THREE.SphereGeometry(0.038, 12, 12), coalMat);
+  b.position.set(0, y, 0.46 - Math.abs(y - 1.1) * 0.22);
+  snowman.add(b);
+});
+
+const hatBase = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.32, 0.32, 0.05, 24),
+  new THREE.MeshStandardMaterial({ color: 0x141420, roughness: 0.7 })
+);
+hatBase.position.y = 1.85;
+const hatTop = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.19, 0.20, 0.38, 24),
+  new THREE.MeshStandardMaterial({ color: 0x141420, roughness: 0.7 })
+);
+hatTop.position.y = 2.06;
+snowman.add(hatBase, hatTop);
+
+const snowScarf = new THREE.Mesh(
+  new THREE.TorusGeometry(0.27, 0.055, 12, 30),
+  new THREE.MeshStandardMaterial({ color: 0xd62828, roughness: 0.85 })
+);
+snowScarf.rotation.x = Math.PI / 2;
+snowScarf.position.y = 1.37;
+snowman.add(snowScarf);
+
+/* 11. GIFT BOXES */
+function makeGift(size, color, ribbon){
+  const g = new THREE.Group();
+  const box = new THREE.Mesh(
+    new THREE.BoxGeometry(size, size * 0.82, size),
+    new THREE.MeshStandardMaterial({ color, roughness: 0.55 })
+  );
+  box.position.y = size * 0.41;
+  box.castShadow = box.receiveShadow = true;
+  g.add(box);
+
+  const rMat = new THREE.MeshStandardMaterial({ color: ribbon, roughness: 0.35, metalness: 0.35 });
+  const r1 = new THREE.Mesh(new THREE.BoxGeometry(size * 1.02, size * 0.84, size * 0.17), rMat);
+  r1.position.y = size * 0.41;
+  const r2 = new THREE.Mesh(new THREE.BoxGeometry(size * 0.17, size * 0.84, size * 1.02), rMat);
+  r2.position.y = size * 0.41;
+  g.add(r1, r2);
+
+  [-1, 1].forEach(s => {
+    const loop = new THREE.Mesh(new THREE.TorusGeometry(size * 0.15, size * 0.045, 8, 18), rMat);
+    loop.position.set(s * size * 0.16, size * 0.86, 0);
+    loop.rotation.y = Math.PI / 2;
+    loop.rotation.z = s * 0.45;
+    g.add(loop);
+  });
+  return g;
+}
+
+[
+  [0.58, 0xd62828, 0xffd54a, -1.95,  0.95,  0.18],
+  [0.48, 0x1f9d55, 0xffd54a,  2.05,  1.00, -0.30],
+  [0.66, 0x2d6cdf, 0xffffff,  1.40, -0.95, -0.22],
+  [0.44, 0xf0a92b, 0xd62828, -1.20, -1.05,  0.12],
+  [0.52, 0x8e44ad, 0xffd54a, -4.30, -1.10,  0.15],
+  [0.46, 0xe94b7a, 0xffffff,  4.30, -1.05, -0.25],
+].forEach(([s, c, r, x, z, rot]) => {
+  const gift = makeGift(s, c, r);
+  gift.position.set(x, 0, z);
+  gift.rotation.y = rot;
+  scene.add(gift);
+});
+
+/* 12. STRING LIGHTS */
+const curve = new THREE.CatmullRomCurve3([
+  new THREE.Vector3(-3.6, 3.30, -2.2),
+  new THREE.Vector3(-1.8, 2.60, -2.5),
+  new THREE.Vector3( 0.0, 2.40, -2.6),
+  new THREE.Vector3( 1.8, 2.55, -2.5),
+  new THREE.Vector3( 3.6, 2.60, -2.0),
+]);
+
+const bulbColors = [0xff3b3b, 0xffd93b, 0x3bff7a, 0x3bb8ff, 0xff7ae0];
+const bulbs = [];
+const BULB_COUNT = 30;
+for (let i = 0; i < BULB_COUNT; i++){
+  const t = i / (BULB_COUNT - 1);
+  const p = curve.getPoint(t);
+  const col = bulbColors[i % bulbColors.length];
+  const bulb = new THREE.Mesh(
+    new THREE.SphereGeometry(0.062, 12, 12),
+    new THREE.MeshBasicMaterial({ color: col })
+  );
+  bulb.position.copy(p);
+  bulb.position.y -= 0.07;
+  scene.add(bulb);
+  bulbs.push({ mesh: bulb, phase: i * 0.7 });
+}
+
+/* 13. FALLING SNOW */
+function snowTexture(){
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const ctx = c.getContext('2d');
+  const grd = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grd.addColorStop(0, 'rgba(255,255,255,1)');
+  grd.addColorStop(0.45, 'rgba(255,255,255,0.7)');
+  grd.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = grd; ctx.fillRect(0, 0, 64, 64);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+const SNOW_COUNT = 1500;
+const snowPos = new Float32Array(SNOW_COUNT * 3);
+const snowVel = new Float32Array(SNOW_COUNT);
+for (let i = 0; i < SNOW_COUNT; i++){
+  snowPos[i*3]   = (Math.random() - 0.5) * 28;
+  snowPos[i*3+1] = Math.random() * 20;
+  snowPos[i*3+2] = (Math.random() - 0.5) * 28;
+  snowVel[i] = 0.010 + Math.random() * 0.026;
+}
+const snowGeo = new THREE.BufferGeometry();
+snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
+scene.add(new THREE.Points(snowGeo, new THREE.PointsMaterial({
+  size: 0.15, map: snowTexture(), transparent: true, depthWrite: false,
+  opacity: 0.92, sizeAttenuation: true, blending: THREE.AdditiveBlending,
+})));
+
+/* 14. DISTANT STARS */
+const starFieldGeo = new THREE.BufferGeometry();
+const starFieldPos = new Float32Array(400 * 3);
+for (let i = 0; i < 400; i++){
+  const r = 40 + Math.random() * 30;
+  const a = Math.random() * Math.PI * 2;
+  const b = Math.random() * Math.PI * 0.45;
+  starFieldPos[i*3]   = Math.cos(a) * Math.cos(b) * r;
+  starFieldPos[i*3+1] = Math.sin(b) * r + 6;
+  starFieldPos[i*3+2] = Math.sin(a) * Math.cos(b) * r;
+}
+starFieldGeo.setAttribute('position', new THREE.BufferAttribute(starFieldPos, 3));
+scene.add(new THREE.Points(starFieldGeo, new THREE.PointsMaterial({
+  color: 0xcfe4ff, size: 0.35, transparent: true, opacity: 0.85, sizeAttenuation: true,
+})));
+
+/* 15. "MERRY CHRISTMAS" TEXT SPRITE */
+function makeTextSprite(text){
+  const W = 1024, H = 256;
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const ctx = c.getContext('2d');
+  ctx.font = 'bold 118px Georgia, "Times New Roman", serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const grd = ctx.createLinearGradient(0, 0, 0, H);
+  grd.addColorStop(0, '#fffbe6');
+  grd.addColorStop(1, '#ffb64a');
+  ctx.fillStyle = grd;
+  ctx.shadowColor = 'rgba(255,170,60,0.95)';
+  ctx.shadowBlur = 28;
+  ctx.fillText(text, W / 2, H / 2);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: tex, transparent: true, depthWrite: false
+  }));
+  sprite.scale.set(5.0, 1.25, 1);
+  return sprite;
+}
+const title = makeTextSprite('Merry Christmas');
+title.position.set(0, 4.8, -1.7);
+scene.add(title);
+
+/* 16. ANIMATION LOOP */
+const clock = new THREE.Clock();
+
+function animate(){
+  const t = clock.getElapsedTime();
+  const dt = Math.min(clock.getDelta(), 0.05);
+
+  const arr = snowGeo.attributes.position.array;
+  for (let i = 0; i < SNOW_COUNT; i++){
+    const iy = i * 3 + 1;
+    arr[iy] -= snowVel[i] * 60 * dt;
+    arr[i * 3] += Math.sin(t * 0.7 + i) * 0.004;
+    if (arr[iy] < -0.5){
+      arr[iy] = 19;
+      arr[i * 3]     = (Math.random() - 0.5) * 28;
+      arr[i * 3 + 2] = (Math.random() - 0.5) * 28;
+    }
+  }
+  snowGeo.attributes.position.needsUpdate = true;
+
+  BUNNY_PARTS.forEach(b => {
+    const tt = t * 1.3 + b.phase;
+    b.g.scale.y = 1 + Math.sin(tt) * 0.006;
+    b.g.scale.x = 1 + Math.sin(tt + 0.4) * 0.004;
+    b.headGroup.position.y = b.baseHeadY + Math.sin(tt) * 0.008;
+    b.headGroup.rotation.z = b.baseHeadRotZ + Math.sin(tt * 0.7) * 0.018;
+    b.earOuter.rotation.z = b.baseEarOuterZ + Math.sin(tt * 1.1) * 0.02;
+    b.earInner.rotation.z = b.baseEarInnerZ + Math.sin(tt * 1.1 + 0.8) * 0.02;
+  });
+
+  heartGroup.position.y = 3.05 + Math.sin(t * 1.5) * 0.10;
+  const beat = 1 + Math.sin(t * 2.4) * 0.045;
+  heartGroup.scale.set(beat, beat, beat);
+  heartGroup.lookAt(camera.position);
+  heartGlow.position.copy(heartGroup.position);
+
+  heartSparkles.forEach(s => {
+    const k = 0.65 + Math.abs(Math.sin(t * 3 + s.phase)) * 0.55;
+    s.mesh.scale.setScalar(k);
+  });
+
+  star.rotation.y = t * 0.9;
+  star.material.emissiveIntensity = 1.2 + Math.sin(t * 3) * 0.45;
+  starLight.intensity = 8 + Math.sin(t * 3) * 3.5;
+
+  ornaments.forEach(o => {
+    o.mat.emissiveIntensity = 0.25 + Math.abs(Math.sin(t * 1.8 + o.phase)) * 0.75;
+  });
+
+  bulbs.forEach(b => {
+    const s = 0.72 + Math.abs(Math.sin(t * 2.6 + b.phase)) * 0.55;
+    b.mesh.scale.setScalar(s);
+  });
+
+  title.position.y = 4.8 + Math.sin(t * 1.1) * 0.08;
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+renderer.setAnimationLoop(animate);
+
+/* 17. RESIZE + WHATSAPP SHARE */
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+document.getElementById('shareBtn').addEventListener('click', () => {
+  const link = window.location.protocol.startsWith('http')
+    ? window.location.href
+    : 'https://your-link-here.example.com';
+  const msg = encodeURIComponent(
+    `🎄🐰 WIFEY Merry Christmas! Open our cute 3D hugging bunnies here: ${link}`
+  );
+  window.open(`https://wa.me/?text=${msg}`, '_blank');
+});
+
+/* 18. MUSIC — YouTube + fallback melody */
+const SONG_ID = 'DAYszemgPxc';
+const musicBtn = document.getElementById('musicBtn');
+
+let ytPlayer = null, ytReady = false, ytFailed = false;
+let musicOn = false, pendingPlay = false;
+let audioCtx = null, melodyTimer = null;
+
+function startMelody(){
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  audioCtx.resume();
+  const BPM = 116, beat = 60 / BPM;
+  const notes = [
+    [659.25,0,1],[659.25,1,1],[659.25,2,1],[659.25,3,1],[659.25,4,1],[659.25,5,1],
+    [659.25,6,1],[783.99,7,1],[523.25,8,1.5],[587.33,9.5,0.5],[659.25,10,2],
+    [698.46,12,1],[698.46,13,1],[698.46,14,1],[698.46,15,1],[698.46,16,1],
+    [659.25,17,1],[659.25,18,1],[659.25,19,1],[659.25,20,1],[587.33,21,1],
+    [587.33,22,1],[659.25,23,1],[587.33,24,1],[783.99,25,2]
+  ];
+  const totalBeats = 27;
+  const schedule = (start) => {
+    notes.forEach(([f,b,d]) => {
+      const t0 = start + b * beat;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.value = f;
+      g.gain.setValueAtTime(0, t0);
+      g.gain.linearRampToValueAtTime(0.10, t0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + d * beat * 0.9);
+      osc.connect(g).connect(audioCtx.destination);
+      osc.start(t0);
+      osc.stop(t0 + d * beat);
+    });
+  };
+  schedule(audioCtx.currentTime + 0.05);
+  melodyTimer = setInterval(() => schedule(audioCtx.currentTime + 0.05), totalBeats * beat * 1000);
+}
+
+function stopMelody(){
+  if (melodyTimer){ clearInterval(melodyTimer); melodyTimer = null; }
+  if (audioCtx){ try { audioCtx.close(); } catch(e){} audioCtx = null; }
+}
+
+const ytTag = document.createElement('script');
+ytTag.src = 'https://www.youtube.com/iframe_api';
+document.head.appendChild(ytTag);
+
+window.onYouTubeIframeAPIReady = () => {
+  const isHttp = window.location.protocol.startsWith('http');
+  const origin = isHttp ? window.location.origin : '';
+  const referrer = isHttp ? window.location.href : '';
+
+  const pVars = {
+    autoplay: 0,
+    loop: 1,
+    playlist: SONG_ID,
+    controls: 0,
+    disablekb: 1,
+    fs: 0,
+    modestbranding: 1,
+    playsinline: 1,
+    rel: 0,
+    enablejsapi: 1
+  };
+  if (origin) pVars.origin = origin;
+  if (referrer) pVars.widget_referrer = referrer;
+
+  ytPlayer = new YT.Player('ytFrame', {
+    height: '200',
+    width: '200',
+    videoId: SONG_ID,
+    host: 'https://www.youtube.com',
+    playerVars: pVars,
+    events: {
+      onReady: () => {
+        ytReady = true;
+        if (pendingPlay && musicOn){
+          ytPlayer.playVideo();
+          pendingPlay = false;
+          musicBtn.textContent = '🔇 Stop Song';
+        }
+      },
+      onError: () => {
+        ytFailed = true;
+        ytReady = false;
+        if (musicOn){
+          startMelody();
+          musicBtn.textContent = '🔇 Stop Melody';
+        }
+      }
+    }
+  });
+};
+
+musicBtn.addEventListener('click', () => {
+  musicOn = !musicOn;
+
+  if (musicOn){
+    if (ytReady){
+      ytPlayer.playVideo();
+      musicBtn.textContent = '🔇 Stop Song';
+    } else if (ytFailed){
+      startMelody();
+      musicBtn.textContent = '🔇 Stop Melody';
+    } else {
+      pendingPlay = true;
+      musicBtn.textContent = '⏳ Loading...';
+    }
+  } else {
+    if (ytReady && ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo();
+    stopMelody();
+    pendingPlay = false;
+    musicBtn.textContent = '🎵 Play Song';
+  }
+});
+</script>
+</body>
+</html>
